@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style>
+        *,
+        *::after,
+        *::before{
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            color: var(--color-black);
+        }
+        .page{
+            height: 100dvh;
+            overflow: hidden;
+            position: relative;
+            display: flex;
+        }
+        .d-flex{
+            display: flex;
+        }
+        .d-flex-column{
+            display: flex;
+            flex-direction: column;
+        }
+        .d-flex-center{
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .page__panel{
+            & > button{
+                width: fit-content;
+            }
+        }
+        button{
+            padding: 5px 7px;
+        }
+        .item{
+            display: flex;
+            & > button{
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+        }
+
+    </style>
+    <div class="page d-flex-column">
+        <div class="page__content" id="containerItems">
+
+        </div>
+        <div class="page__panel d-flex-column">
+            <button id="btnAdd">Добавить элемент</button>
+            <button id="btnSave">Сохранить</button>
+        </div>
+        <div class="page__ob" id="out"></div>
+    </div>
+    <script>
+        const addBtn = document.getElementById('btnAdd');
+        const saveBtn = document.getElementById('btnSave');
+        const itemsContainer = document.getElementById('containerItems');
+
+        function innerTextByNode(node, text){
+            node.textContent = text;
+        }
+
+        const mapIdItemToSettings = {};
+        const items = [];
+        function addItemInItemsContainer(container){
+            const node = document.createElement('div');
+
+            const textInputEl = document.createElement('input');
+            const numInputEl = document.createElement('input');
+
+            textInputEl.setAttribute('type', 'text');
+            numInputEl.setAttribute('type', 'text');
+
+            const btnUp = document.createElement('button');
+            const btnDown = document.createElement('button');
+            const btnX = document.createElement('button');
+
+            innerTextByNode(btnUp, '↑');
+            innerTextByNode(btnDown, '↓');
+            innerTextByNode(btnX, 'x');
+            
+            node.classList.add('item');
+
+            node.append(...[textInputEl, numInputEl, btnUp, btnDown, btnX]);
+
+            const id = Date.now();
+            mapIdItemToSettings[id] = { index: items.length };
+            const getIdByIndexInMap = (map, index) => {
+                for(const [key, value] of Object.entries(map)){
+                    if(value.index === index) return key;
+                }
+            }
+            const getNodeByIndex = (container, selector, index) => {
+                const els = container.querySelectorAll(selector);
+                let i = 0;
+                for(const el of els){
+                    if(i === index) return el;
+                    i++;
+                }
+            }
+            const getCallBack = (isUp) => {
+                return () => {
+                    const index = mapIdItemToSettings[id].index;
+                    if(isUp){
+                        if(index === 0) return;
+                    } else {
+                        if(index === items.length - 1) return;
+                    }
+                    
+                    const swapValueInputs = (inp1, inp2) => {
+                        const buf = inp1.value || '';
+                        inp1.value = inp2.value || '';
+                        inp2.value = buf;
+                    }
+
+                    let swapIndex = index + 1;
+                    if(isUp) swapIndex -= 2;
+
+                    const nodeToSwap = getNodeByIndex(container, '.item', swapIndex);
+
+                    const inputs = node.querySelectorAll('input');
+                    const inputsPrev = nodeToSwap.querySelectorAll('input');
+
+                    for(let i = 0; i < inputs.length; ++i){
+                        swapValueInputs(inputsPrev[i], inputs[i]);
+                    }
+                }
+            }
+            btnUp.addEventListener('click', getCallBack(true));
+            btnDown.addEventListener('click', getCallBack(false))
+            btnX.addEventListener('click', () => {
+                const indexDelEl = mapIdItemToSettings[id].index;
+                
+                for(const [k, v] of Object.entries(mapIdItemToSettings)){
+                    if(v.index < indexDelEl) continue;
+                    mapIdItemToSettings[k].index--;
+                }
+                delete mapIdItemToSettings[id];
+                items.splice(0, 1);
+                node.remove();
+                console.log(mapIdItemToSettings, items);
+            })
+
+            container.appendChild(node);
+        }
+
+        const outEl = document.getElementById('out');
+        saveBtn.addEventListener('click', () => {
+            const res = {};
+            const resStr = '';
+            const inputs = itemsContainer.querySelectorAll('input')
+            for(let i = 0; i < inputs.length; ){
+                res[inputs[i++].value] = inputs[i++].value;
+            }
+
+            outEl.textContent = JSON.stringify(res);
+        })
+        
+        addBtn.addEventListener('click', ()=>{
+            addItemInItemsContainer(itemsContainer);
+            items.push(
+                { label: '', num: ''}
+            );
+            console.log(items);
+        })
+    </script>
+</body>
+</html>
