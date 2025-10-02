@@ -93,7 +93,8 @@
 
             node.append(...[textInputEl, numInputEl, btnUp, btnDown, btnX]);
 
-            const id = Date.now();
+            let id = Date.now() + Math.random();
+
             mapIdItemToSettings[id] = { index: items.length };
             const getIdByIndexInMap = (map, index) => {
                 for(const [key, value] of Object.entries(map)){
@@ -110,6 +111,7 @@
             }
             const getCallBack = (isUp) => {
                 return () => {
+                    console.log(mapIdItemToSettings)
                     const index = mapIdItemToSettings[id].index;
                     if(isUp){
                         if(index === 0) return;
@@ -124,14 +126,18 @@
                     }
 
                     let swapIndex = index + 1;
+                    
                     if(isUp) swapIndex -= 2;
+                    console.log('aga', swapIndex, index)
 
                     const nodeToSwap = getNodeByIndex(container, '.item', swapIndex);
 
                     const inputs = node.querySelectorAll('input');
                     const inputsPrev = nodeToSwap.querySelectorAll('input');
+                    console.log(inputsPrev, 'aewqrfgr')
 
                     for(let i = 0; i < inputs.length; ++i){
+                        console.log(inputs[i], inputsPrev[i])
                         swapValueInputs(inputsPrev[i], inputs[i]);
                     }
                 }
@@ -157,13 +163,20 @@
         const outEl = document.getElementById('out');
         saveBtn.addEventListener('click', () => {
             const res = {};
+            const resToSave = {};
             const resStr = '';
             const inputs = itemsContainer.querySelectorAll('input')
             for(let i = 0; i < inputs.length; ){
-                res[inputs[i++].value] = inputs[i++].value;
+                const key = inputs[i++].value;
+                const val = inputs[i++].value;
+                res[key] = val;
+
+                resToSave[key] = { value: val, order: (i - 2) / 2 }
             }
 
-            outEl.textContent = JSON.stringify(res);
+            const strRes = JSON.stringify(res);
+            outEl.textContent = strRes
+            localStorage.setItem('savedList', JSON.stringify(resToSave));
         })
         
         addBtn.addEventListener('click', ()=>{
@@ -172,6 +185,27 @@
                 { label: '', num: ''}
             );
             console.log(items);
+        });
+        document.addEventListener('DOMContentLoaded', ()=>{
+            const savedList = localStorage.getItem('savedList');
+            if(!savedList) return;
+
+            const objList = JSON.parse(savedList);
+            
+            for(const key in objList){
+                addBtn.dispatchEvent(new Event('click'));
+            }
+            
+
+            const inputs = itemsContainer.querySelectorAll('input');
+            let i = 0;
+            for(const key in objList){
+                const indexInput = objList[key].order * 2;
+                console.log(indexInput, inputs[indexInput], inputs[indexInput + 1]);
+                console.log(key, objList[key].value)
+                inputs[indexInput].value = key;
+                inputs[indexInput + 1].value = objList[key].value;
+            }
         })
     </script>
 </body>
